@@ -63,7 +63,7 @@ Most MCP and agent demos leave out the hardest engineering problems that break i
 ### Run Locally
 
 ```bash
-git clone https://github.com
+git clone https://github.com/rdxhemadri/aiconnect-harness-workbench
 cd aiconnect-harness-workbench
 npm install
 
