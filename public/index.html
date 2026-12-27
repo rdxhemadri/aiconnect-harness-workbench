@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Connect Harness Workbench — MCP Tool Loop &amp; Approval Gates</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" defer></script>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        background: #0b0e14;
+        color: #e6edf3;
+        font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      }
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+        display: grid;
+        gap: 24px;
+      }
+      header h1 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        letter-spacing: -0.02em;
+      }
+      header p {
+        margin: 0;
+        color: #9da7b3;
+        line-height: 1.5;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      @media (max-width: 860px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: #121722;
+        border: 1px solid #252e3f;
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .card h2 {
+        margin: 0 0 12px;
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #8b949e;
+      }
+      pre {
+        margin: 0;
+        padding: 12px;
+        background: #090c12;
+        border: 1px solid #1e2636;
+        border-radius: 8px;
+        font-size: 12.5px;
+        line-height: 1.45;
+        overflow-x: auto;
+        color: #c9d1d9;
+      }
+      aiconnect-chat {
+        --aic-inline-height: 580px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>AI Connect Harness Workbench</h1>
+        <p>
+          Demonstrates stateless Streamable HTTP MCP tools, <code>readOnlyHint</code> vs.
+          <code>destructiveHint</code> approval policies, and <code>checkToolResult</code> output guards—powered by
+          the visitor's own AI account.
+        </p>
+      </header>
+
+      <div class="grid">
+        <section class="card">
+          <h2>Operator Chat (BYO AI Account)</h2>
+          <aiconnect-chat
+            variant="inline"
+            mcp="/api/mcp"
+            heading="Cluster Ops Assistant"
+            approval="ask"
+            credit
+            system="You are an SRE assistant. Always inspect a service with inspect_service before recommending or executing restart_service. Explain metrics clearly."
+            suggestions='["Check health of worker-queue", "Inspect all services and restart any degraded ones", "Show recent audit log traces"]'
+            tool-labels='{"inspect_service": "Inspecting service metrics", "restart_service": "Restarting service", "read_audit_log": "Reading audit traces"}'
+          ></aiconnect-chat>
+        </section>
+
+        <aside class="card">
+          <h2>Live Cluster State &amp; Audit Trace</h2>
+          <pre id="trace-view">Loading sandbox state...</pre>
+        </aside>
+      </div>
+    </main>
+
+    <script>
+      async function refreshTraces() {
+        try {
+          const res = await fetch('/api/traces');
+          const data = await res.json();
+          document.getElementById('trace-view').textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          document.getElementById('trace-view').textContent = String(err);
+        }
+      }
+      refreshTraces();
+      setInterval(refreshTraces, 2500);
+    </script>
+  </body>
+</html>
