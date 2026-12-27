@@ -1,5 +1,7 @@
 # AI Connect Harness Workbench
 
+[![CI](https://github.com)](https://github.com)
+
 A standalone reference sandbox demonstrating deterministic MCP tool loops, SEP-2127 server discovery, cryptographic one-time approval tokens, idempotent retries, output guards, and offline harness evaluations.
 
 ## What It Demonstrates
