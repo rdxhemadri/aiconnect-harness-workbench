@@ -1,23 +1,16 @@
 # AI Connect Harness Workbench
 
-[![CI](https://github.com)](https://github.com)
+[![CI](https://github.com/rdxhemadri/aiconnect-harness-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/rdxhemadri/aiconnect-harness-workbench/actions/workflows/ci.yml)
+[![Open in StackBlitz](https://stackblitz.com)](https://stackblitz.com{repo})
 
-A standalone reference sandbox demonstrating deterministic MCP tool loops, SEP-2127 server discovery, cryptographic one-time approval tokens, idempotent retries, output guards, and offline harness evaluations.
+A reference sandbox built on `@tensorpass/aiconnect` and `@tensorpass/aiconnect-elements` demonstrating **SEP-2127 MCP discovery**, **one-time approval tokens**, **idempotency keys**, **output guards**, and **offline harness evaluation**.
 
-## What It Demonstrates
+## Key Features
 
-* **SEP-2127 Server Discovery:** Publishes catalog and server card metadata so clients automatically resolve the MCP transport endpoint.
-* **Cryptographic Approval Gates:** Requires a signed, single-use token (minted after operator verification) before executing state-mutating restarts, blocking token replay.
-* **Idempotent Retries:** Deduplicates repeated tool calls sharing the same idempotency key by returning the cached execution outcome.
-* **Output Guards:** Filters tool responses against secret-leak and withholding rules before data enters the model loop.
-* **Offline Evaluation & CI:** Runs deterministic end-to-end tests against a local server and scripted session in GitHub Actions on Node.js 26.
-
-## Project Layout
-
-* **Backend (`server.mjs`):** Stateless Streamable HTTP MCP endpoint exposing service health inspection, token-gated rolling restarts, audit logs, discovery endpoints, and an operator verification route on port `7310`.
-* **Frontend (`public/index.html`):** Embeds the chat UI with code-based action verification alongside a live cluster state and audit trace viewer.
-* **Test Suite (`workbench.test.mjs`):** Verifies discovery, approval rules, single-use token replay protection, idempotency caching, output guards, and multi-step tool loops.
-* **CI Workflow (`.github/workflows/ci.yml`):** Executes the test suite automatically on pushes and pull requests to `main`.
+1. **SEP-2127 MCP Discovery (`server.mjs`):** Serves `/.well-known/ai-catalog.json` and `/mcp/server-card` alongside `<link rel="mcp">` so clients discover `/api/mcp` automatically.
+2. **Cryptographic Approval & Idempotency (`@tensorpass/aiconnect/approval-token`):** Gates `restart_service` behind `verifyApprovalToken` with a single-use `MemoryApprovalTokenStore` and deduplicates retries via `app.tensorpass/idempotencyKey`.
+3. **Output Guards (`checkToolResult`):** Scans tool responses for leaked tokens or internal markers before they reach the model.
+4. **Deterministic Evaluation (`workbench.test.mjs`):** Runs 6 offline `node:test` checks covering discovery, approval rules, token replay rejection, idempotency, guards, and multi-step tool loops.
 
 ## Quickstart (Node.js 26+)
 
@@ -27,4 +20,4 @@ npm test
 npm start
 ```
 
-Open `http://localhost:7310` in your browser and connect your preferred AI provider inside the chat widget.
+Open `http://localhost:7310` in a browser with AI Wallet installed or sign in via OpenRouter inside the chat widget.
