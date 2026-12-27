@@ -74,9 +74,6 @@ npm test
 npm start
 ```
 
-### Try in Browser (Zero Setup)
-Click **[Open in StackBlitz](https://stackblitz.com)** and pop the preview out into its own browser tab so `window.aiwallet` or OpenRouter sign-in can connect to the live MCP server.
-
 ---
 
 ## Offline Harness Evaluation (`workbench.test.mjs`)
