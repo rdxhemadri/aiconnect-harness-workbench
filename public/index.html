@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>AI Connect Harness Workbench — MCP Tool Loop &amp; Approval Gates</title>
+    <link rel="mcp" href="/mcp/server-card" />
     <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" defer></script>
     <style>
       :root {
@@ -77,9 +78,9 @@
       <header>
         <h1>AI Connect Harness Workbench</h1>
         <p>
-          Demonstrates stateless Streamable HTTP MCP tools, <code>readOnlyHint</code> vs.
-          <code>destructiveHint</code> approval policies, and <code>checkToolResult</code> output guards—powered by
-          the visitor's own AI account.
+          Demonstrates SEP-2127 MCP Server Card discovery, cryptographic one-time approval tokens
+          (<code>@tensorpass/aiconnect/approval-token</code>), idempotency keys, and
+          <code>checkToolResult</code> output guards—powered by the visitor's own AI account.
         </p>
       </header>
 
@@ -87,10 +88,10 @@
         <section class="card">
           <h2>Operator Chat (BYO AI Account)</h2>
           <aiconnect-chat
+            id="ops-chat"
             variant="inline"
             mcp="/api/mcp"
             heading="Cluster Ops Assistant"
-            approval="ask"
             credit
             system="You are an SRE assistant. Always inspect a service with inspect_service before recommending or executing restart_service. Explain metrics clearly."
             suggestions='["Check health of worker-queue", "Inspect all services and restart any degraded ones", "Show recent audit log traces"]'
@@ -106,6 +107,30 @@
     </main>
 
     <script>
+      const chat = document.getElementById('ops-chat');
+      chat.approval = {
+        mode: 'auto',
+        factor: 'code',
+        rules: [{ tool: 'restart_service', effect: 'verify' }],
+        async verifyAction({ call, code, signal }) {
+          if (!code || code.trim().length < 4) {
+            throw new Error('Enter a 4+ digit operator confirmation code.');
+          }
+          const res = await fetch('/api/verify-action', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            signal,
+            body: JSON.stringify({
+              toolName: call.name,
+              arguments: call.arguments,
+              visitorId: 'operator-local',
+            }),
+          });
+          const data = await res.json();
+          return data.approvalToken;
+        },
+      };
+
       async function refreshTraces() {
         try {
           const res = await fetch('/api/traces');
